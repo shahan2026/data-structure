@@ -1,112 +1,124 @@
-#include<stdio.h>
-#include<stdlib.h>
-struct node{
+#include <stdio.h>
+#include <stdlib.h>
+struct node
+{
 int data;
-struct node *next;
-struct node *prev;
+struct node *left,*right;
 };
-int main(){
-struct node *sp=NULL;
-struct node *push(struct node *,int);
-struct node *pop(struct node *,int *);
-void display(struct node*);
-int search(struct node*,int);
-int opt,data,found;
-for(;;){
-printf("1.PUSH\n2.POP\n3.DISPLAY\n4.SEARCH\n5.EXIT\n");
-printf("enter your choice: ");
-scanf("%d",&opt);
-switch(opt)
+struct node *insert(struct node *, int);
+struct node *delete(struct node *, int);
+struct node *search(struct node *, int);
+void display(struct node *);
+int main(void)
+{
+struct node *start = NULL;
+int item, opt;
+ while (1)
+{
+printf("\n1. Insert \n2. Delete \n3. Search \n4. Display \n5. Exit");
+printf("\n\nEnter your choice: ");
+scanf("%d", &opt);
+switch (opt)
 {
 case 1:
-printf("enter the element to insert: ");
-scanf("%d",&data);
-sp=push(sp,data);
+printf("Enter element to insert: ");
+scanf("%d", &item);
+start = insert(start, item);
 break;
 case 2:
-if(sp==NULL)
-{
-printf("stack is empty\n");
-}
-else
-{
-sp=pop(sp,&data);
-printf("popped element is: %d\n",data);
-}
+ printf("Enter element to delete: ");
+scanf("%d", &item);
+start = delete(start, item);
 break;
 case 3:
-display(sp);
-break;
-case 4:
-printf("enter the element to be searched: ");
-scanf("%d",&data);
-found=search(sp,data);
-if(found!=0)
-printf("the element is found at position at %d \n",found);
+printf("Enter the element to be searched: ");
+scanf("%d", &item);
+ if (search(start, item) == NULL)
+printf("Element not found.\n");
 else
-printf("not found \n");
+printf("Element found.\n");
+ break;
+case 4:
+display(start);
 break;
 case 5:
 exit(0);
-break;
+default:
+printf("Invalid choice!\n");
+ }
 }
+ return 0;
 }
-return 0;
-}
-struct node *push(struct node *sp,int data)
+/* Function to insert an element into the doubly linked list */
+struct node *insert(struct node *start, int data)
 {
 struct node *temp;
-temp=(struct node*)malloc(sizeof(struct node));
-temp->data=data;
-temp->next=sp;
-temp->prev=NULL;
-if(sp!=NULL){
-sp->prev=temp;
+ temp = (struct node *)malloc(sizeof(struct node));
+ if (temp == NULL)
+{
+printf("Memory allocation failed!\n");
+return start;
+    }
+temp->data = data;
+temp->left = NULL;
+temp->right = start;
+if (start != NULL)
+start->left = temp;
+ start = temp;
+return start;
 }
-sp=temp;
-return sp;}
-struct node *pop(struct node *sp,int *x){
+/* Function to display the doubly linked list */
+void display(struct node *start)
+{
+struct node *s = start;
+if (s == NULL)
+{
+printf("\nList is empty!\n");
+ return;
+}
+printf("\nList elements are:\n");
+while (s != NULL)
+{
+printf("%d ", s->data);
+ s = s->right;
+}
+printf("\n");
+}
+/* Function to search an element */
+struct node *search(struct node *start, int data)
+{
+while (start != NULL && data != start->data)
+{
+start = start->right;
+}
+return start;
+}
+/* Function to delete an element from the doubly linked list */
+struct node *delete(struct node *start, int data)
+{
 struct node *temp;
-if(sp!=NULL)
+temp = search(start, data);
+if (temp == NULL)
 {
-temp=sp;
-*x=sp->data;
-sp=sp->next;
-if(sp!=NULL)
+ printf("Data not found.\n");
+return start;
+}
+/* If the node is the first node */
+if (temp->left == NULL)
 {
-sp->prev=NULL;
-}
-free(temp);}
-return sp;
-}
-void display(struct node *sp){
-if(sp==NULL){
-printf("stack is empty\n");
-return;
-}
-printf("stack element are: \n");
-while(sp!=NULL){
-printf("%d \n",sp->data);
-sp=sp->next;
-}
-}
-int search(struct node *sp,int data)
+start = temp->right;
+if (start != NULL)
+ start->left = NULL;
+ }
+else
 {
-while(sp!=NULL){
-if(sp->data==data)
-return 1;
-sp=sp->next;
+ /* Connect previous node to next node */
+ temp->left->right = temp->right;
+/* If it is not the last node */
+if (temp->right != NULL)
+temp->right->left = temp->left;
 }
-return 0;
+free(temp);
+printf("Element deleted successfully.\n");
+return start;
 }
-
-
-
-
-
-
-
-
-
-
-
